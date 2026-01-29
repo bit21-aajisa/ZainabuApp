@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discover Your Future Job!</title>
+  <style>
+    :root {
+      --primary-color: #1e90ff;
+      --secondary-color: #87ceeb;
+      --text-color: #00008b;
+      --result-bg: #e6f0fa;
+      --border-color: #1e90ff;
+      --reaction-color: #ff4500;
+      --bg-gradient: linear-gradient(120deg, #87ceeb, #ffffff);
+    }
+    [data-theme="candy-pink"] {
+      --primary-color: #ff69b4;
+      --secondary-color: #ffc1cc;
+      --text-color: #c71585;
+      --result-bg: #ffe4e1;
+      --border-color: #ff69b4;
+      --reaction-color: #ff1493;
+      --bg-gradient: linear-gradient(120deg, #ffc1cc, #ffffff);
+    }
+    [data-theme="star-purple"] {
+      --primary-color: #8a2be2;
+      --secondary-color: #d8bfd8;
+      --text-color: #4b0082;
+      --result-bg: #e6e6fa;
+      --border-color: #8a2be2;
+      --reaction-color: #9400d3;
+      --bg-gradient: linear-gradient(120deg, #d8bfd8, #ffffff);
+    }
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
+      overflow: auto;
+      position: relative;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+    }
+    .header-banner {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      color: #fff;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .theme-toggle, .music-toggle {
+      position: absolute;
+      top: 10px;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 8px 18px;
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      font-weight: 600;
+    }
+    .theme-toggle {
+      right: 10px;
+    }
+    .music-toggle {
+      left: 10px;
+    }
+    .theme-toggle:hover, .music-toggle:hover {
+      background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    h1 {
+      color: var(--text-color);
+      font-size: 32px;
+      margin-bottom: 15px;
+      margin-top: 20px;
+      font-weight: 600;
+    }
+    p {
+      color: var(--text-color);
+      font-size: 17px;
+      margin-bottom: 25px;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+    input {
+      width: calc(100% - 24px);
+      padding: 12px;
+      font-size: 17px;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      background: #f9f9f9;
+      color: var(--text-color);
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    input:focus {
+      border-color: var(--text-color);
+      box-shadow: 0 0 8px rgba(0, 0, 139, 0.3);
+    }
+    button {
+      padding: 12px 30px;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 19px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      font-weight: 600;
+    }
+    button:hover {
+      background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    .how-to-play-btn, .learn-job-btn, .reset-btn {
+      padding: 8px 18px;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .reset-btn {
+      background: linear-gradient(90deg, #e74c3c, #c0392b);
+    }
+    .reset-btn:hover {
+      background: linear-gradient(90deg, #c0392b, #e74c3c);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    .how-to-play-btn:hover, .learn-job-btn:hover {
+      background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 20px;
+      max-width: 400px;
+      width: 90%;
+      text-align: left;
+      color: var(--text-color);
+      font-weight: 500;
+    }
+    .modal-content h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--text-color);
+    }
+    .modal-content ul {
+      list-style: disc;
+      padding-left: 20px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .modal-content button {
+      margin-top: 20px;
+      padding: 8px 18px;
+    }
+    .result {
+      margin-top: 30px;
+      font-size: 18px;
+      color: var(--text-color);
+      padding: 20px;
+      border-radius: 20px;
+      background: var(--result-bg);
+      border: 1px solid var(--border-color);
+      text-align: left;
+      font-weight: 500;
+      position: relative;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .result p {
+      margin-bottom: 8px;
+      color: var(--text-color);
+    }
+    .result p:last-child {
+      margin-bottom: 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+    .result p.error-message {
+      color: #e74c3c;
+    }
+    .score-animate {
+      display: inline-block;
+      animation: bounce 0.3s ease-in-out infinite alternate;
+    }
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-5px); }
+    }
+    .reaction {
+      font-size: 24px;
+      color: var(--reaction-color);
+      font-weight: 600;
+      text-shadow: 2px 2px #ffd700;
+      animation: fadeInZoom 0.5s ease-in-out;
+    }
+    .fun-fact {
+      font-size: 14px;
+      color: var(--text-color);
+      font-style: italic;
+      margin-top: 10px;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeInZoom {
+      0% { opacity: 0; transform: scale(0.5); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .fun-stats {
+      margin: 20px 0;
+      color: var(--text-color);
+      font-size: 16px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .fun-stats span {
+      display: block;
+      margin: 5px 0;
+    }
+    .extra-features {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    .feature-btn {
+      padding: 8px 18px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 15px;
+      cursor: not-allowed;
+      opacity: 0.8;
+      font-weight: 600;
+    }
+    .feature-btn.save-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feature-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--text-color);
+    }
+    .recent-careers {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--text-color);
+      text-align: left;
+    }
+    .recent-careers h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .recent-careers ul {
+      list-style: none;
+      padding: 0;
+    }
+    .recent-careers li {
+      margin-bottom: 5px;
+    }
+    .clear-history-btn {
+      padding: 6px 12px;
+      background: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .clear-history-btn:hover {
+      background: #c0392b;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    .credits, .about-game {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--text-color);
+      padding: 15px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), var(--result-bg));
+      border: 1px solid var(--border-color);
+      font-weight: 500;
+      text-align: center;
+    }
+    .credits p, .about-game p {
+      margin: 5px 0;
+    }
+    hr {
+      border: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      margin: 10px 0;
+    }
+    .disclaimer, .theme-message {
+      font-size: 14px;
+      color: #555;
+      margin-top: 10px;
+      font-style: italic;
+    }
+    .confetti {
+      position: absolute;
+      top: 0;
+      font-size: 20px;
+      animation: fall 2s ease-out forwards;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+    .scroll-up, .scroll-down {
+      position: fixed;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      font-weight: 600;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      color: white;
+    }
+    .scroll-up:hover, .scroll-down:hover {
+      background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    .scroll-up.show, .scroll-down.show {
+      display: flex;
+    }
+    .scroll-up {
+      bottom: 20px;
+      right: 20px;
+    }
+    .scroll-down {
+      bottom: 20px;
+      left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-banner">System v1.0</div>
+    <button class="music-toggle" onclick="toggleMusic()">Mute Music</button>
+    <button class="theme-toggle" onclick="toggleTheme()">Change Theme</button>
+    <h1>Discover Your Future Job!</h1>
+    <p>Enter your name to discover potential career paths.</p>
+    <input type="text" id="nameInput" placeholder="Enter Your Name" />
+    <p class="disclaimer">Note: This is a fun game, not a real career predictor!</p>
+    <p class="theme-message">Click Change Theme to switch colors!</p>
+    <button class="how-to-play-btn" onclick="showHowToPlay()">How to Play?</button>
+    <button onclick="findProfession()">Reveal My Career</button>
+    <button class="reset-btn" onclick="resetGame()">Reset Game</button>
+    <div class="fun-stats">
+      <span>Fun Level: Max Blast</span>
+      <span>Happy Points: 7500</span>
+      <span>Discovery Boost: 88%</span>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="extra-features">
+      <button class="feature-btn save-btn" title="Coming Soon" aria-label="Save result"> Save
+      </button>
+      <button class="feature-btn" title="Coming Soon" aria-label="Share result">
+        Share Result
+      </button>
+      <button class="feature-btn" title="Coming Soon" aria-label="Learn more">
+        Learn More
+      </button>
+    </div>
+    <div class="recent-careers" id="recentCareers">
+      <h3>Recent Careers</h3>
+      <ul id="recentCareersList"></ul>
+      <button class="clear-history-btn" onclick="clearHistory()">Clear History</button>
+    </div>
+    <div class="credits">
+      <p>Credit:</p>
+      <p>Zaenabu Ajisa</p>
+      <p>(Designed & Developed the data sheet)</p>
+    </div>
+    <div class="about-game">
+      <p>About the Game:</p>
+      <p>This fun game comes from schools where kids write their names on paper to find cool jobs!</p>
+      <p>Enter your name and discover your future career!</p>
+    </div>
+    <hr>
+    <p style="margin-top: 10px; font-size: 13px; color: var(--text-color); font-weight: 500; text-align: center;">Developed by Alibu Ajisa</p>
+  </div>
+
+  <button class="scroll-up" onclick="scrollToTop()">↑</button>
+  <button class="scroll-down" onclick="scrollToBottom()">↓</button>
+
+  <div class="modal" id="howToPlayModal">
+    <div class="modal-content">
+      <h2>How to Play!</h2>
+      <ul>
+        <li>Type your name in the box above.</li>
+        <li>Click "Reveal My Career" to see your fun future job!</li>
+        <li>We use a magic formula to turn your name into a number.</li>
+        <li>That number picks a cool career just for you!</li>
+        <li>Have fun and try different names!</li>
+      </ul>
+      <p style="font-size: 14px; color: #555; margin-top: 10px; font-style: italic;">Note: This is a fun game, not a real career predictor!</p>
+      <button onclick="closeHowToPlay()">Got It!</button>
+    </div>
+  </div>
+
+  <div class="modal" id="jobDescriptionModal">
+    <div class="modal-content">
+      <h2>About Your Job!</h2>
+      <p id="jobDescriptionText"></p>
+      <button onclick="closeJobDescription()">Cool!</button>
+    </div>
+  </div>
+
+  <script>
+    const letterValues = {
+      A: 10, B: 20, C: 30, D: 40, E: 50, F: 60, G: 70,
+      H: 80, I: 90, J: 100, K: 110, L: 120, M: 130, N: 140,
+      O: 150, P: 160, Q: 170, R: 180, S: 190, T: 200, U: 210,
+      V: 220, W: 230, X: 240, Y: 250, Z: 260
+    };
+
+    const professions = [
+      "Doctor", "Nurse", "Teacher", "Engineer", "Soldier", "Police Officer", "Driver",
+      "Judge", "Journalist", "Construction Manager", "Mechanic", "Librarian", "Carpenter",
+      "Welder", "Clergyman/Clergywoman", "Entrepreneur", "Firefighter", "Bank Manager",
+      "Pilot", "Lawyer", "Electrician", "Fisherman", "Farmer", "Performer",
+      "Security Guard", "Government Official"
+    ];
+
+    const jobDescriptions = {
+      "Doctor": "Doctors help people feel better by giving medicine and check-ups!",
+      "Nurse": "Nurses care for sick people and help doctors in hospitals!",
+      "Teacher": "Teachers help kids learn new things like reading and math!",
+      "Engineer": "Engineers build cool stuff like bridges and robots!",
+      "Soldier": "Soldiers protect our country and keep us safe!",
+      "Police Officer": "Police officers keep our streets safe and help people!",
+      "Driver": "Drivers take people and things to new places in cars or buses!",
+      "Judge": "Judges make fair decisions in court to solve problems!",
+      "Journalist": "Journalists tell stories about what’s happening in the world!",
+      "Construction Manager": "Construction managers build houses and big buildings!",
+      "Mechanic": "Mechanics fix cars and machines so they work great!",
+      "Librarian": "Librarians help you find awesome books to read!",
+      "Carpenter": "Carpenters make furniture and houses out of wood!",
+      "Welder": "Welders join metal pieces to make strong things!",
+      "Clergyman/Clergywoman": "Clergy share kind words and help communities!",
+      "Entrepreneur": "Entrepreneurs start their own businesses and create new ideas!",
+      "Firefighter": "Firefighters put out fires and save people!",
+      "Bank Manager": "Bank managers keep money safe and help people save!",
+      "Pilot": "Pilots fly airplanes and take people to new places!",
+      "Lawyer": "Lawyers help people follow rules and solve big problems!",
+      "Electrician": "Electricians fix lights and make electricity work!",
+      "Fisherman": "Fishermen catch fish from rivers and seas!",
+      "Farmer": "Farmers grow food like fruits and veggies for everyone!",
+      "Performer": "Performers sing, dance, or act to make people smile!",
+      "Security Guard": "Security guards keep places safe and protect people!",
+      "Government Official": "Government officials make important decisions for our country!"
+    };
+
+    const jobFunFacts = {
+      "Doctor": ["Doctors use stethoscopes to hear your heartbeat!", "Some doctors work in space to help astronauts!"],
+      "Nurse": ["Nurses can give shots to keep you happy!", "Nurses sometimes wear colorful scrubs!"],
+      "Teacher": ["Teachers can make learning fun with games!", "Some teachers work outside in nature!"],
+      "Engineer": ["Engineers built the tallest building in the world!", "Some engineers design roller coasters!"],
+      "Soldier": ["Soldiers train to be super strong!", "Some soldiers help during floods or storms!"],
+      "Police Officer": ["Police officers have cool cars with sirens!", "Some police officers work with dogs!"],
+      "Driver": ["Drivers can drive huge trucks!", "Some drivers take kids to school in buses!"],
+      "Judge": ["Judges wear robes in court!", "Judges help make fair rules for everyone!"],
+      "Journalist": ["Journalists can travel the world for stories!", "Some journalists are on TV!"],
+      "Construction Manager": ["Construction managers use big cranes!", "They build skyscrapers that touch the clouds!"],
+      "Mechanic": ["Mechanics fix cars!", "They use tools like wrenches and screwdrivers!"],
+      "Librarian": ["Librarians know where all the books are!", "Some librarians read stories to kids!"],
+      "Carpenter": ["Carpenters build treehouses!", "They use saws to shape wood!"],
+      "Welder": ["Welders wear masks to protect their eyes!", "They help build giant ships!"],
+      "Clergyman/Clergywoman": ["Clergy help people feel happy and kind!", "They sometimes lead fun community events!"],
+      "Entrepreneur": ["Entrepreneurs invent new things!", "Some entrepreneurs start businesses as kids!"],
+      "Firefighter": ["Firefighters slide down poles to go fast!", "They wear gear as heavy as a big dog!"],
+      "Bank Manager": ["Bank managers keep money super safe!", "They help people buy houses!"],
+      "Pilot": ["Pilots fly higher than mountains!", "Some pilots do tricks in the sky!"],
+      "Lawyer": ["Lawyers solve problems like detectives!", "They speak in court to help people!"],
+      "Electrician": ["Electricians make lights shine bright!", "They fix wires to keep power on!"],
+      "Fisherman": ["Fishermen catch fish as big as you!", "Some fishermen sail on huge boats!"],
+      "Farmer": ["Farmers grow food for everyone!", "Some farmers have tractors as big as cars!"],
+      "Performer": ["Performers can make it big on stage!", "Some performers do magic tricks!"],
+      "Security Guard": ["Security guards keep places safe!", "Some work at concerts!"],
+      "Government Official": ["Government officials help run cities!", "Some meet leaders from other countries!"]
+    };
+
+    const amazingJobs = ["Doctor", "Engineer", "Judge", "Pilot", "Lawyer", "Entrepreneur", "Bank Manager", "Government Official"];
+    const interestingJobs = ["Teacher", "Nurse", "Police Officer", "Firefighter", "Librarian", "Mechanic", "Carpenter", "Electrician", "Journalist"];
+    const uniqueJobs = ["Soldier", "Driver", "Construction Manager", "Welder", "Clergyman/Clergywoman", "Fisherman", "Farmer", "Security Guard", "Performer"];
+
+    const amazingReactions = ["Wow!", "Good!", "Amazing!"];
+    const interestingReactions = ["iiiiiiii!", "Oh Oh Oh!", "That's nice!"];
+    const uniqueReactions = ["Hahahaha!", "Hehehe!", "Mmmmhh!"];
+
+    let recentCareers = [];
+
+    // Initialize recentCareers with error handling for localStorage
+    try {
+      recentCareers = JSON.parse(localStorage.getItem('recentCareers')) || [];
+    } catch (e) {
+      console.warn("localStorage unavailable, proceeding without persistence.");
+      recentCareers = [];
+    }
+
+    // Web Audio API setup
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    let isMusicPlaying = true;
+
+    // Function to play a single note
+    function playNote(frequency, duration, type = 'sine', volume = 0.6) {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+      gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + duration);
+    }
+
+    // Sound effects
+    function playDingSound() {
+      const sounds = [
+        () => { playNote(523.25, 0.2, 'triangle'); setTimeout(() => playNote(659.25, 0.2, 'triangle'), 200); }, // Ding-ding
+        () => { playNote(440, 0.3, 'square'); }, // Whoosh
+      ];
+      sounds[Math.floor(Math.random() * sounds.length)]();
+    }
+
+    function playCelebrationSound() {
+      const sounds = [
+        () => { playNote(659.25, 0.2, 'triangle'); setTimeout(() => playNote(783.99, 0.2, 'triangle'), 200); setTimeout(() => playNote(880, 0.2, 'triangle'), 400); }, // Yay tune
+        () => { playNote(880, 0.1, 'square', 0.3); }, // Pop
+      ];
+      sounds[Math.floor(Math.random() * sounds.length)]();
+    }
+
+    // Background music melody (C major with variation)
+    const melodyNotes = [
+      261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, // C4 to C5
+      523.25, 554.37, 587.33, 622.25, 659.25, 698.46, 739.99, 783.99 // C5 to G5 (variation)
+    ];
+    let melodyIndex = 0;
+    function playBackgroundMusic() {
+      if (!isMusicPlaying) return;
+      const note = melodyNotes[melodyIndex];
+      playNote(note, 0.4, 'sine', 0.3);
+      melodyIndex = (melodyIndex + 1) % melodyNotes.length;
+      setTimeout(playBackgroundMusic, melodyIndex === 0 ? 600 : 500); // Slight pause at loop end
+    }
+
+    // Toggle background music
+    function toggleMusic() {
+      isMusicPlaying = !isMusicPlaying;
+      const button = document.querySelector('.music-toggle');
+      button.textContent = isMusicPlaying ? 'Mute Music' : 'Play Music';
+      if (isMusicPlaying) {
+        playBackgroundMusic();
+      }
+    }
+
+    // Start background music after user interaction
+    document.body.addEventListener('click', () => {
+      if (audioContext.state === 'suspended') {
+        audioContext.resume().then(() => {
+          if (isMusicPlaying) playBackgroundMusic();
+        });
+      }
+    }, { once: true });
+
+    function createConfetti() {
+      const emojis = ['🎉', '🌟', '🚀'];
+      for (let i = 0; i < 20; i++) {
+        const confetti = document.createElement('span');
+        confetti.className = 'confetti';
+        confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 2000);
+      }
+      playCelebrationSound();
+    }
+
+    function animateScore(elementId, finalScore) {
+      let currentScore = 0;
+      const increment = Math.ceil(finalScore / 50); // Adjust speed of animation
+      const interval = setInterval(() => {
+        currentScore += increment;
+        if (currentScore >= finalScore) {
+          currentScore = finalScore;
+          clearInterval(interval);
+        }
+        document.getElementById(elementId).innerHTML = `<b>Calculated Score:</b> <span class="score-animate">${currentScore}</span>`;
+      }, 30); // Update every 30ms for 1.5s total duration
+    }
+
+    function updateRecentCareers(name, score, profession) {
+      recentCareers.unshift({ name, score, profession });
+      if (recentCareers.length > 3) recentCareers.pop();
+      try {
+        localStorage.setItem('recentCareers', JSON.stringify(recentCareers));
+      } catch (e) {
+        console.warn("Cannot save to localStorage, skipping persistence.");
+      }
+      displayRecentCareers();
+    }
+
+    function displayRecentCareers() {
+      const list = document.getElementById("recentCareersList");
+      list.innerHTML = recentCareers.map(c => `<li>${c.name}: ${c.profession} (Score: ${c.score})</li>`).join('');
+    }
+
+    function clearHistory() {
+      recentCareers = [];
+      try {
+        localStorage.setItem('recentCareers', JSON.stringify(recentCareers));
+      } catch (e) {
+        console.warn("Cannot save to localStorage, skipping persistence.");
+      }
+      displayRecentCareers();
+    }
+
+    function resetGame() {
+      document.getElementById("nameInput").value = "";
+      document.getElementById("result").innerHTML = "";
+      recentCareers = [];
+      try {
+        localStorage.setItem('recentCareers', JSON.stringify(recentCareers));
+      } catch (e) {
+        console.warn("Cannot save to localStorage, skipping persistence.");
+      }
+      displayRecentCareers();
+    }
+
+    function findProfession() {
+      playDingSound();
+      const name = document.getElementById("nameInput").value.trim().toUpperCase();
+      let totalScore = 0;
+
+      for (let char of name) {
+        if (letterValues[char]) {
+          totalScore += letterValues[char];
+        }
+      }
+
+      const resultDiv = document.getElementById("result");
+      if (name === "") {
+        resultDiv.innerHTML = `
+          <p><b>Please enter your name to find your career path.</b></p>
+        `;
+        resultDiv.querySelector('p').classList.add('error-message');
+        return;
+      }
+
+      if (totalScore < 10 || totalScore > 1560) {
+        resultDiv.innerHTML = `
+          <p><b>Your Name:</b> ${name}</p>
+          <p><b>Calculated Score:</b> ${totalScore}</p>
+          <p class="error-message"><b>Future Career:</b> Unable to determine a career for this name. Please try again!</p>
+        `;
+        return;
+      }
+
+      const index = Math.floor((totalScore - 10) / 10) % professions.length;
+      const profession = professions[index];
+
+      let reaction = "";
+      if (amazingJobs.includes(profession)) {
+        reaction = amazingReactions[Math.floor(Math.random() * amazingReactions.length)];
+      } else if (interestingJobs.includes(profession)) {
+        reaction = interestingReactions[Math.floor(Math.random() * interestingReactions.length)];
+      } else if (uniqueJobs.includes(profession)) {
+        reaction = uniqueReactions[Math.floor(Math.random() * uniqueReactions.length)];
+      }
+
+      const facts = jobFunFacts[profession] || ["This job is super cool!"];
+      const funFact = facts[Math.floor(Math.random() * facts.length)];
+
+      resultDiv.innerHTML = `
+        <p><b>Your Name:</b> ${name}</p>
+        <p id="scoreDisplay"><b>Calculated Score:</b> 0</p>
+        <p><b>Future Career:</b> ${profession}</p>
+        <p class="reaction">${reaction}</p>
+        <p class="fun-fact">Did you know? ${funFact}</p>
+        <button class="learn-job-btn" onclick="showJobDescription('${profession}')">Learn About This Job!</button>
+      `;
+
+      animateScore("scoreDisplay", totalScore);
+      updateRecentCareers(name, totalScore, profession);
+      createConfetti();
+    }
+
+    function showHowToPlay() {
+      document.getElementById("howToPlayModal").style.display = "flex";
+    }
+
+    function closeHowToPlay() {
+      document.getElementById("howToPlayModal").style.display = "none";
+    }
+
+    function showJobDescription(profession) {
+      const description = jobDescriptions[profession] || "This is a cool job!";
+      document.getElementById("jobDescriptionText").innerText = description;
+      document.getElementById("jobDescriptionModal").style.display = "flex";
+    }
+
+    function closeJobDescription() {
+      document.getElementById("jobDescriptionModal").style.display = "none";
+    }
+
+    function toggleTheme() {
+      const themes = ['sunny-blue', 'candy-pink', 'star-purple'];
+      const currentTheme = document.body.getAttribute('data-theme') || 'sunny-blue';
+      const nextTheme = themes[(themes.indexOf(currentTheme) + 1) % themes.length];
+      document.body.setAttribute('data-theme', nextTheme);
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToBottom() {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', () => {
+      const scrollUpBtn = document.querySelector('.scroll-up');
+      const scrollDownBtn = document.querySelector('.scroll-down');
+      const scrollPosition = window.scrollY;
+      const windowHeight = window.innerHeight;
+      const documentHeight = document.body.scrollHeight;
+
+      if (scrollPosition > 100) {
+        scrollUpBtn.classList.add('show');
+      } else {
+        scrollUpBtn.classList.remove('show');
+      }
+
+      if (scrollPosition + windowHeight < documentHeight - 100) {
+        scrollDownBtn.classList.add('show');
+      } else {
+        scrollDownBtn.classList.remove('show');
+      }
+    });
+
+    // Initialize recent careers on page load
+    displayRecentCareers();
+  </script>
+</body>
+</html>
+
